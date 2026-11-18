@@ -1,6 +1,6 @@
 {
   "name": "little-helpers-addon",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Minecraft Bedrock addon: tiny tameable animals that ride on your shoulders and give buffs",
   "type": "module",

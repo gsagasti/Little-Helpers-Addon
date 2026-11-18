@@ -12,7 +12,7 @@ Addon de Minecraft Bedrock: mini animales que se doman, te siguen, se sientan y 
 
 ## Carpetas
 - `Little_Helpers_B`: behavior pack (entidad JSON y el script compilado `scripts/main.js`, generado, no se edita a mano).
-- `src/`: código fuente en TypeScript. `main.ts` arranca `LittleHelpersAddon`, que conecta eventos con los servicios de `src/core` (`ShoulderService`, `BuffService`, `SneakWatcher`, `Helper`, `HelperRegistry`). Cada helper es una clase en `src/helpers` que extiende `HelperType`. Los números ajustables viven en `src/config.ts`.
+- `src/`: código fuente en TypeScript. `main.ts` arranca `LittleHelpersAddon` (`addon.ts`), que maneja hombro, buffs y sneak. `helpers.ts` tiene `HelperType`, `Froggy` y `Helper`. Los números ajustables están en `config.ts`.
 - `Little_Helpers_R`: resource pack (modelo vanilla del frog escalado 0.6, textura teal, sonidos, textos).
 
 ## Desarrollo
