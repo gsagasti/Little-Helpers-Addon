@@ -4,7 +4,8 @@ import { system, world } from "@minecraft/server";
 // src/config.ts
 var Config = {
   MAX_ON_SHOULDERS: 2,
-  EFFECT_DURATION_TICKS: 200,
+  EFFECT_DURATION_TICKS: 400,
+  // over 10 s, or night vision flickers as it would be about to expire
   REFRESH_INTERVAL_TICKS: 20,
   SNEAK_SAMPLE_TICKS: 5,
   SNEAK_HOLD_TICKS: 30,
@@ -19,9 +20,10 @@ var HelperType = class {
     this.entityId = entityId;
     this.effects = effects;
   }
-  applyBuffs(player, durationTicks) {
+  // Each extra helper of the same type on the shoulders raises the effect level by one
+  applyBuffs(player, durationTicks, stacks) {
     for (const fx of this.effects) {
-      player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier, showParticles: false });
+      player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier + stacks - 1, showParticles: false });
     }
   }
   onOwnerKill(_owner, _victim) {
@@ -41,18 +43,25 @@ var Foxy = class _Foxy extends HelperType {
   constructor() {
     super(_Foxy.ENTITY_ID, []);
   }
-  onOwnerKill(_owner, victim) {
+  onOwnerKill(owner, victim) {
     if (Math.random() >= Config.FOXY_LOOT_CHANCE) return;
     if (!victim.typeId.startsWith("minecraft:") || victim.typeId === "minecraft:player") return;
     const { x, y, z } = victim.location;
     const table = `entities/${victim.typeId.slice("minecraft:".length)}`;
     try {
       victim.dimension.runCommand(`loot spawn ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)} loot "${table}"`);
+      owner.onScreenDisplay.setActionBar({ translate: "sag.helpers.foxy_loot" });
     } catch {
     }
   }
 };
-var HELPER_TYPES = [new Froggy(), new Foxy()];
+var Batty = class _Batty extends HelperType {
+  static ENTITY_ID = "sag:batty";
+  constructor() {
+    super(_Batty.ENTITY_ID, [{ id: "night_vision", amplifier: 0 }]);
+  }
+};
+var HELPER_TYPES = [new Froggy(), new Foxy(), new Batty()];
 var Helper = class _Helper {
   constructor(entity, type) {
     this.entity = entity;
@@ -138,9 +147,9 @@ var LittleHelpersAddon = class {
   }
   refresh() {
     for (const player of world.getAllPlayers()) {
-      for (const helper of this.ridersOf(player)) {
-        helper.type.applyBuffs(player, Config.EFFECT_DURATION_TICKS);
-      }
+      const stacks = /* @__PURE__ */ new Map();
+      for (const helper of this.ridersOf(player)) stacks.set(helper.type, (stacks.get(helper.type) ?? 0) + 1);
+      for (const [type, count] of stacks) type.applyBuffs(player, Config.EFFECT_DURATION_TICKS, count);
       this.remountStrays(player);
     }
   }

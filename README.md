@@ -8,14 +8,18 @@ Aparecen raramente en su bioma (peso 1 contra ~10 del animal vanilla, siempre de
 ### Froggy (`sag:froggy`)
 - Pantanos y manglares. Se doma con slime ball.
 - Click (sin agacharse): sentar / levantar. Sentado se queda en el lugar; parado te sigue y se teletransporta si te alejás más de 12 bloques.
-- Agachado + click: se sube al hombro. Mientras está en el hombro te da Jump Boost I y Slow Falling, renovados cada segundo con 10 s de duración (siguen unos segundos si se baja).
+- Agachado + click: se sube al hombro. Mientras está en el hombro te da Jump Boost y Slow Falling, renovados cada segundo con 20 s de duración (siguen unos segundos si se baja). Dos del mismo tipo acumulan: dos Froggy dan Jump Boost II.
 - Si el juego lo baja del hombro (caída, agua), se vuelve a subir solo cuando te alcanza.
 - Mantener agachado 1,5 s: bajar todos los helpers.
 - Al morir el dueño se bajan y quedan como helpers normales.
 
 ### Foxy (`sag:foxy`)
 - Taiga y grove. Se doma con sweet berries.
-- Looting: cuando matás un mob con Foxy en el hombro, 35 % de chance de una tirada extra de su loot.
+- Looting: cuando matás un mob con Foxy en el hombro, 35 % de chance de una tirada extra de su loot. Dos Foxy, dos chances.
+
+### Batty (`sag:batty`)
+- Cuevas oscuras del overworld. Se doma con glow berries.
+- Night Vision mientras está en el hombro. Dos no suman nada.
 
 El resto (sentar, seguir, hombro) es igual para todos.
 

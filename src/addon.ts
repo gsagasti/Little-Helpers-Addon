@@ -1,6 +1,6 @@
 import { system, world, type Entity, type Player, type PlayerInteractWithEntityBeforeEvent } from "@minecraft/server";
 import { Config } from "./config.js";
-import { Helper } from "./helpers.js";
+import { Helper, type HelperType } from "./helpers.js";
 
 export class LittleHelpersAddon {
   private readonly sneakTicks = new Map<string, number>();
@@ -60,9 +60,9 @@ export class LittleHelpersAddon {
 
   private refresh(): void {
     for (const player of world.getAllPlayers()) {
-      for (const helper of this.ridersOf(player)) {
-        helper.type.applyBuffs(player, Config.EFFECT_DURATION_TICKS);
-      }
+      const stacks = new Map<HelperType, number>();
+      for (const helper of this.ridersOf(player)) stacks.set(helper.type, (stacks.get(helper.type) ?? 0) + 1);
+      for (const [type, count] of stacks) type.applyBuffs(player, Config.EFFECT_DURATION_TICKS, count);
       this.remountStrays(player);
     }
   }
