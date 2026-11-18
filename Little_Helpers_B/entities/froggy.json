@@ -168,7 +168,7 @@
       },
       "sag:shoulder": {
         "minecraft:type_family": {
-          "fa mily": ["froggy", "helper", "mob", "parrot_tame"]
+          "family": ["froggy", "helper", "mob", "parrot_tame"]
         }
       }
     },

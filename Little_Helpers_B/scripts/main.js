@@ -73,24 +73,26 @@ var Helper = class _Helper {
 var LittleHelpersAddon = class {
   sneakTicks = /* @__PURE__ */ new Map();
   start() {
-    world.beforeEvents.playerInteractWithEntity.subscribe((ev) => this.onInteract(ev));
+    world.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
     system.runInterval(() => this.sampleSneak(), Config.SNEAK_SAMPLE_TICKS);
     system.runInterval(() => this.refresh(), Config.REFRESH_INTERVAL_TICKS);
   }
   // Sneak + click mounts the helper. A plain click is left to the entity JSON (sit / stand).
-  onInteract(ev) {
-    const { player } = ev;
-    const helper = Helper.from(ev.target);
+  onInteract(event) {
+    const player = event.player;
+    const helper = Helper.from(event.target);
     if (!helper || !helper.isOwnedBy(player)) return;
     if (!player.isSneaking) {
       system.run(() => helper.isValid && helper.unequip());
       return;
     }
-    ev.cancel = true;
+    event.cancel = true;
     system.run(() => {
       if (!player.isValid || !helper.isValid) return;
-      if (!this.mount(player, helper)) this.notify(player, "sag.helpers.full");
+      if (!this.mount(player, helper)) {
+        this.notify(player, "sag.helpers.full");
+      }
     });
   }
   // A helper that still carries the shoulder family but is not equipped (e.g. after a reload) gets it removed
@@ -118,12 +120,9 @@ var LittleHelpersAddon = class {
     const riders = player.getComponent("minecraft:rideable")?.getRiders() ?? [];
     return riders.map(Helper.from).filter((h) => h !== void 0);
   }
-  hasFreeSeat(player) {
-    return this.ridersOf(player).length < Config.MAX_ON_SHOULDERS;
-  }
   mount(player, helper) {
     if (helper.isRiding) return true;
-    if (!this.hasFreeSeat(player)) return false;
+    if (this.ridersOf(player).length >= Config.MAX_ON_SHOULDERS) return false;
     helper.equip();
     system.runTimeout(() => {
       if (!player.isValid || !helper.isValid) return;
@@ -152,7 +151,7 @@ var LittleHelpersAddon = class {
   // The game knocks shoulder riders off on falls and in water; equipped ones get re-seated when they catch up
   remountStrays(player) {
     for (const helper of this.equippedNearby(player, Config.REMOUNT_DISTANCE)) {
-      if (!this.hasFreeSeat(player)) return;
+      if (this.ridersOf(player).length >= Config.MAX_ON_SHOULDERS) return;
       this.seat(player, helper);
     }
   }
