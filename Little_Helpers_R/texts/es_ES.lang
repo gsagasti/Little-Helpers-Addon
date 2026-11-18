@@ -6,3 +6,6 @@ sag.helpers.dropped=Los helpers se bajaron
 sag.helpers.mounted=%s se subió a tu hombro
 entity.sag:foxy.name=Foxy
 item.spawn_egg.entity.sag:foxy.name=Huevo de Foxy
+entity.sag:batty.name=Batty
+item.spawn_egg.entity.sag:batty.name=Huevo de Batty
+sag.helpers.foxy_loot=Foxy olfateó loot extra
