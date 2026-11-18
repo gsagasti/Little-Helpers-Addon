@@ -2,13 +2,22 @@
 
 Addon de Minecraft Bedrock: mini animales que se doman, te siguen, se sientan y se suben a tus hombros (máximo 2) para darte buffs.
 
-## Froggy (`sag:froggy`)
-- Se obtiene con su huevo de spawn (no aparece naturalmente).
-- Domar: slime ball, 1 de cada 3 intentos.
+## Helpers
+Aparecen raramente en su bioma (peso 1 contra ~10 del animal vanilla, siempre de a uno) y también por huevo de spawn. Se doman con su ítem, 1 de cada 3 intentos.
+
+### Froggy (`sag:froggy`)
+- Pantanos y manglares. Se doma con slime ball.
 - Click (sin agacharse): sentar / levantar. Sentado se queda en el lugar; parado te sigue y se teletransporta si te alejás más de 12 bloques.
 - Agachado + click: se sube al hombro. Mientras está en el hombro te da Jump Boost I y Slow Falling, renovados cada segundo con 10 s de duración (siguen unos segundos si se baja).
 - Si el juego lo baja del hombro (caída, agua), se vuelve a subir solo cuando te alcanza.
 - Mantener agachado 1,5 s: bajar todos los helpers.
+- Al morir el dueño se bajan y quedan como helpers normales.
+
+### Foxy (`sag:foxy`)
+- Taiga y grove. Se doma con sweet berries.
+- Looting: cuando matás un mob con Foxy en el hombro, 35 % de chance de una tirada extra de su loot.
+
+El resto (sentar, seguir, hombro) es igual para todos.
 
 ## Carpetas
 - `Little_Helpers_B`: behavior pack (entidad JSON y el script compilado `scripts/main.js`, generado, no se edita a mano).

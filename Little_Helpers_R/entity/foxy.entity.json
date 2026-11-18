@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "sag:foxy",
+      "materials": {
+        "default": "fox"
+      },
+      "textures": {
+        "default": "textures/entity/foxy"
+      },
+      "geometry": {
+        "default": "geometry.fox"
+      },
+      "spawn_egg": {
+        "base_color": "#5b7fe0",
+        "overlay_color": "#f4f1e6"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.sag_sitting = query.property('sag:sitting');"
+        ]
+      },
+      "animations": {
+        "walk": "animation.quadruped.walk",
+        "sit": "animation.fox.sit",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "animation_controllers": [
+        {
+          "general": "controller.animation.foxy.general"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.foxy"
+      ]
+    }
+  }
+}
