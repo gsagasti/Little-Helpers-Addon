@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.froggy": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        { "croaking_body": true }
+      ],
+      "materials": [
+        { "*": "Material.default" }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    }
+  }
+}

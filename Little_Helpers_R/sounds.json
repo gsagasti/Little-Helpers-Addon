@@ -1,0 +1,16 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "sag:froggy": {
+        "volume": 1.0,
+        "pitch": [1.1, 1.5],
+        "events": {
+          "ambient": "mob.frog.ambient",
+          "death": "mob.frog.death",
+          "hurt": "mob.frog.hurt",
+          "step": "mob.frog.step"
+        }
+      }
+    }
+  }
+}

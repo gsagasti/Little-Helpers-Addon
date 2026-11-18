@@ -1,0 +1,5 @@
+entity.sag:froggy.name=Froggy
+item.spawn_egg.entity.sag:froggy.name=Froggy Spawn Egg
+action.interact.sag_sit=Sit / Stand
+sag.helpers.full=You already have 2 helpers on your shoulders
+sag.helpers.dropped=Helpers hopped off
