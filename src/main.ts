@@ -1,3 +1,3 @@
-import { LittleHelpersAddon } from "./LittleHelpersAddon.js";
+import { LittleHelpersAddon } from "./addon.js";
 
 new LittleHelpersAddon().start();
