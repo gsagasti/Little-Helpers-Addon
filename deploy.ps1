@@ -10,7 +10,7 @@ if (-not $SkipBuild) {
   try { npm run build; if ($LASTEXITCODE -ne 0) { throw "build failed" } }
   finally { Pop-Location }
 }
-$dev  = Join-Path $env:APPDATA "Minecraft Bedrock\Users\Shared"
+$dev  = Join-Path $env:APPDATA "Minecraft Bedrock\Users\Shared\games\com.mojang"
 if (-not (Test-Path $dev)) { throw "Minecraft dev folder not found: $dev" }
 
 $targets = @{

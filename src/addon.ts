@@ -6,16 +6,16 @@ export class LittleHelpersAddon {
   private readonly sneakTicks = new Map<string, number>();
 
   start(): void {
-    world.beforeEvents.playerInteractWithEntity.subscribe((ev) => this.onInteract(ev));
+    world.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
     system.runInterval(() => this.sampleSneak(), Config.SNEAK_SAMPLE_TICKS);
     system.runInterval(() => this.refresh(), Config.REFRESH_INTERVAL_TICKS);
   }
 
   // Sneak + click mounts the helper. A plain click is left to the entity JSON (sit / stand).
-  private onInteract(ev: PlayerInteractWithEntityBeforeEvent): void {
-    const { player } = ev;
-    const helper = Helper.from(ev.target);
+  private onInteract(event: PlayerInteractWithEntityBeforeEvent): void {
+    const player = event.player;
+    const helper = Helper.from(event.target);
     if (!helper || !helper.isOwnedBy(player)) return;
 
     if (!player.isSneaking) {
@@ -23,10 +23,12 @@ export class LittleHelpersAddon {
       return;
     }
 
-    ev.cancel = true;
+    event.cancel = true; // cancela el sentarlo ya que se hace despues de isSneaking
     system.run(() => {
       if (!player.isValid || !helper.isValid) return;
-      if (!this.mount(player, helper)) this.notify(player, "sag.helpers.full");
+      if (!this.mount(player, helper)) {
+        this.notify(player, "sag.helpers.full");
+      }
     });
   }
 
@@ -59,13 +61,9 @@ export class LittleHelpersAddon {
     return riders.map(Helper.from).filter((h): h is Helper => h !== undefined);
   }
 
-  private hasFreeSeat(player: Player): boolean {
-    return this.ridersOf(player).length < Config.MAX_ON_SHOULDERS;
-  }
-
   private mount(player: Player, helper: Helper): boolean {
     if (helper.isRiding) return true;
-    if (!this.hasFreeSeat(player)) return false;
+    if (this.ridersOf(player).length >= Config.MAX_ON_SHOULDERS) return false;
 
     helper.equip();
     // the family from sag:equip is applied on the next tick, addRider fails before that
@@ -100,7 +98,7 @@ export class LittleHelpersAddon {
   // The game knocks shoulder riders off on falls and in water; equipped ones get re-seated when they catch up
   private remountStrays(player: Player): void {
     for (const helper of this.equippedNearby(player, Config.REMOUNT_DISTANCE)) {
-      if (!this.hasFreeSeat(player)) return;
+      if (this.ridersOf(player).length >= Config.MAX_ON_SHOULDERS) return;
       this.seat(player, helper);
     }
   }
