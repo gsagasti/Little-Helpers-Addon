@@ -1,0 +1,5 @@
+entity.sag:froggy.name=Froggy
+item.spawn_egg.entity.sag:froggy.name=Huevo de Froggy
+action.interact.sag_sit=Sentar / Levantar
+sag.helpers.full=Ya tenés 2 helpers en los hombros
+sag.helpers.dropped=Los helpers se bajaron
