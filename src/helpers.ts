@@ -1,4 +1,5 @@
 import type { Entity, Player } from "@minecraft/server";
+import { Config } from "./config.js";
 
 export interface HelperEffect {
   readonly id: string;
@@ -16,6 +17,8 @@ export abstract class HelperType {
       player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier, showParticles: false });
     }
   }
+
+  onOwnerKill(_owner: Player, _victim: Entity): void {}
 }
 
 export class Froggy extends HelperType {
@@ -29,7 +32,28 @@ export class Froggy extends HelperType {
   }
 }
 
-export const HELPER_TYPES: readonly HelperType[] = [new Froggy()];
+// Looting: a chance of one extra roll of the victim's own loot table
+export class Foxy extends HelperType {
+  static readonly ENTITY_ID = "sag:foxy";
+
+  constructor() {
+    super(Foxy.ENTITY_ID, []);
+  }
+
+  override onOwnerKill(_owner: Player, victim: Entity): void {
+    if (Math.random() >= Config.FOXY_LOOT_CHANCE) return;
+    if (!victim.typeId.startsWith("minecraft:") || victim.typeId === "minecraft:player") return;
+    const { x, y, z } = victim.location;
+    const table = `entities/${victim.typeId.slice("minecraft:".length)}`;
+    try {
+      victim.dimension.runCommand(`loot spawn ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)} loot "${table}"`);
+    } catch {
+      // mobs without a loot table of their own (e.g. some variants) just give nothing
+    }
+  }
+}
+
+export const HELPER_TYPES: readonly HelperType[] = [new Froggy(), new Foxy()];
 
 // A live helper entity. "Equipped" = the owner put it on a shoulder and has not taken it off;
 // it is stored as a dynamic property so it survives world reloads.

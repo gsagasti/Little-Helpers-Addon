@@ -4,3 +4,5 @@ action.interact.sag_sit=Sentar / Levantar
 sag.helpers.full=Ya tenés 2 helpers en los hombros
 sag.helpers.dropped=Los helpers se bajaron
 sag.helpers.mounted=%s se subió a tu hombro
+entity.sag:foxy.name=Foxy
+item.spawn_egg.entity.sag:foxy.name=Huevo de Foxy

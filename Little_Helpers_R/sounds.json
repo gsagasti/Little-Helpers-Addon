@@ -10,6 +10,15 @@
           "hurt": "mob.frog.hurt",
           "step": "mob.frog.step"
         }
+      },
+      "sag:foxy": {
+        "volume": 1.0,
+        "pitch": [1.1, 1.5],
+        "events": {
+          "ambient": "mob.fox.ambient",
+          "death": "mob.fox.death",
+          "hurt": "mob.fox.hurt"
+        }
       }
     }
   }

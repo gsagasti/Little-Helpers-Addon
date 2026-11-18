@@ -7,4 +7,5 @@ export const Config = {
   SNEAK_HOLD_TICKS: 30,
   REMOUNT_DISTANCE: 2.5,
   RELEASE_DISTANCE: 6,
+  FOXY_LOOT_CHANCE: 0.35,
 } as const;
