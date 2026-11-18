@@ -8,7 +8,8 @@
     "build": "npm run typecheck && esbuild src/main.ts --bundle --format=esm --target=es2022 --external:@minecraft/server --outfile=Little_Helpers_B/scripts/main.js",
     "typecheck": "tsc --noEmit",
     "watch": "esbuild src/main.ts --bundle --format=esm --target=es2022 --external:@minecraft/server --outfile=Little_Helpers_B/scripts/main.js --watch",
-    "deploy": "npm run build && pwsh -File ./deploy.ps1"
+    "deploy": "pwsh -File ./deploy.ps1",
+    "dev": "pwsh -File ./deploy.ps1 -Watch"
   },
   "devDependencies": {
     "@minecraft/server": "2.0.0",
