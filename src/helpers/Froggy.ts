@@ -2,7 +2,7 @@ import { HelperType } from "../core/HelperType.js";
 
 /** Froggy: Jump Boost I and Slow Falling while on the shoulder. */
 export class Froggy extends HelperType {
-  static ENTITY_ID = "sag:froggy";
+  static readonly ENTITY_ID = "sag:froggy";
 
   constructor() {
     super(Froggy.ENTITY_ID, [
