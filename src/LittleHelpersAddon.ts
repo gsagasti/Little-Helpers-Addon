@@ -1,40 +1,41 @@
-import { world, system } from "@minecraft/server";
+import {
+  system,
+  world,
+  type Entity,
+  type Player,
+  type PlayerInteractWithEntityBeforeEvent,
+} from "@minecraft/server";
+import { Config } from "./config.js";
+import { BuffService } from "./core/BuffService.js";
 import { HelperRegistry } from "./core/HelperRegistry.js";
 import { ShoulderService } from "./core/ShoulderService.js";
-import { BuffService } from "./core/BuffService.js";
 import { SneakWatcher } from "./core/SneakWatcher.js";
 import { Froggy } from "./helpers/Froggy.js";
 
-/**
- * Wires the game events and timers to the services. One instance per world.
- */
+/** Wires the game events and timers to the services. One instance per world. */
 export class LittleHelpersAddon {
-  static TICK_INTERVAL = 5;        // sneak sampling
-  static REFRESH_INTERVAL = 20;    // buffs + re-mount (1 s)
-  static SNEAK_HOLD_TICKS = 30;    // 1.5 s
+  private readonly registry = new HelperRegistry().register(new Froggy());
+  private readonly shoulders = new ShoulderService(this.registry);
+  private readonly buffs = new BuffService(this.shoulders);
+  private readonly sneak = new SneakWatcher(Config.SNEAK_HOLD_TICKS, (p) => this.onSneakHeld(p));
 
-  constructor() {
-    this.registry = new HelperRegistry().register(new Froggy());
-    this.shoulders = new ShoulderService(this.registry);
-    this.buffs = new BuffService(this.shoulders);
-    this.sneak = new SneakWatcher(LittleHelpersAddon.SNEAK_HOLD_TICKS, (p) => this.onSneakHeld(p));
-  }
-
-  start() {
+  start(): void {
     world.beforeEvents.playerInteractWithEntity.subscribe((ev) => this.onInteract(ev));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
-    system.runInterval(() => this.onTick(), LittleHelpersAddon.TICK_INTERVAL);
-    system.runInterval(() => this.onRefresh(), LittleHelpersAddon.REFRESH_INTERVAL);
+    system.runInterval(() => this.onSneakSample(), Config.SNEAK_SAMPLE_TICKS);
+    system.runInterval(() => this.onRefresh(), Config.REFRESH_INTERVAL_TICKS);
   }
 
-  /** Sneak + click on an owned helper mounts it; a plain click un-equips it (JSON toggles sit). */
-  onInteract(ev) {
+  /** Sneak + click on an owned helper mounts it; a plain click un-equips it (the entity JSON toggles sit). */
+  private onInteract(ev: PlayerInteractWithEntityBeforeEvent): void {
     const { player, target } = ev;
     const helper = this.shoulders.wrap(target);
     if (!helper || !helper.isOwnedBy(player)) return;
 
     if (!player.isSneaking) {
-      system.run(() => helper.isValid && helper.unequip());
+      system.run(() => {
+        if (helper.isValid) helper.unequip();
+      });
       return;
     }
 
@@ -45,17 +46,17 @@ export class LittleHelpersAddon {
     });
   }
 
-  onSneakHeld(player) {
+  private onSneakHeld(player: Player): void {
     if (this.shoulders.dismountAll(player) > 0) this.notify(player, "sag.helpers.dropped");
   }
 
-  onTick() {
+  private onSneakSample(): void {
     for (const player of world.getAllPlayers()) {
-      this.sneak.tick(player, LittleHelpersAddon.TICK_INTERVAL);
+      this.sneak.tick(player, Config.SNEAK_SAMPLE_TICKS);
     }
   }
 
-  onRefresh() {
+  private onRefresh(): void {
     for (const player of world.getAllPlayers()) {
       this.buffs.refresh(player);
       this.shoulders.remountStrays(player);
@@ -63,12 +64,12 @@ export class LittleHelpersAddon {
   }
 
   /** A helper loaded with a stale shoulder family (not equipped) gets it removed. */
-  onEntityLoad(entity) {
+  private onEntityLoad(entity: Entity): void {
     const helper = this.shoulders.wrap(entity);
     if (helper && !helper.isEquipped) helper.unequip();
   }
 
-  notify(player, translationKey) {
+  private notify(player: Player, translationKey: string): void {
     player.onScreenDisplay.setActionBar({ translate: translationKey });
   }
 }
