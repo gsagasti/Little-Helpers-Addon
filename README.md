@@ -33,7 +33,7 @@ Compilar (typecheck + bundle con esbuild):
 ```powershell
 npm run build
 ```
-`npm run watch` recompila al guardar.
+`npm run dev` deja un watcher: cada vez que guardás en `src/` o en los packs, recompila lo que haga falta y copia los packs a Minecraft. Después, en el juego: `/reload` si tocaste script, salir y entrar al mundo si tocaste JSON o resource pack.
 
 ## Probar
 Compila y copia ambos packs a la carpeta de desarrollo de Minecraft:
