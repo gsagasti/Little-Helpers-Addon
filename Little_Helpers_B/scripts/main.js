@@ -75,12 +75,13 @@ var LittleHelpersAddon = class {
   start() {
     world.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
+    world.afterEvents.entityDie.subscribe(({ deadEntity }) => this.onEntityDie(deadEntity));
     system.runInterval(() => this.sampleSneak(), Config.SNEAK_SAMPLE_TICKS);
     system.runInterval(() => this.refresh(), Config.REFRESH_INTERVAL_TICKS);
   }
   // Sneak + click mounts the helper. A plain click is left to the entity JSON (sit / stand).
   onInteract(event) {
-    const player = event.player;
+    const { player } = event;
     const helper = Helper.from(event.target);
     if (!helper || !helper.isOwnedBy(player)) return;
     if (!player.isSneaking) {
@@ -90,15 +91,18 @@ var LittleHelpersAddon = class {
     event.cancel = true;
     system.run(() => {
       if (!player.isValid || !helper.isValid) return;
-      if (!this.mount(player, helper)) {
-        this.notify(player, "sag.helpers.full");
-      }
+      if (!this.mount(player, helper)) player.onScreenDisplay.setActionBar({ translate: "sag.helpers.full" });
     });
   }
   // A helper that still carries the shoulder family but is not equipped (e.g. after a reload) gets it removed
   onEntityLoad(entity) {
     const helper = Helper.from(entity);
     if (helper && !helper.isEquipped) helper.unequip();
+  }
+  // Dying drops the helpers for good; they still follow the owner on foot after respawn
+  onEntityDie(entity) {
+    const player = world.getAllPlayers().find((p) => p.id === entity.id);
+    if (player) this.dismountAll(player);
   }
   sampleSneak() {
     for (const player of world.getAllPlayers()) {
@@ -126,12 +130,16 @@ var LittleHelpersAddon = class {
     helper.equip();
     system.runTimeout(() => {
       if (!player.isValid || !helper.isValid) return;
-      if (!this.seat(player, helper)) helper.unequip();
+      if (player.getComponent("minecraft:rideable")?.addRider(helper.entity)) {
+        player.onScreenDisplay.setActionBar({
+          translate: "sag.helpers.mounted",
+          with: { rawtext: [{ translate: `entity.${helper.entity.typeId}.name` }] }
+        });
+      } else {
+        helper.unequip();
+      }
     }, 1);
     return true;
-  }
-  seat(player, helper) {
-    return player.getComponent("minecraft:rideable")?.addRider(helper.entity) === true;
   }
   dismountAll(player) {
     const rideable = player.getComponent("minecraft:rideable");
@@ -146,20 +154,17 @@ var LittleHelpersAddon = class {
       helper.unequip();
       count++;
     }
-    if (count > 0) this.notify(player, "sag.helpers.dropped");
+    if (count > 0) player.onScreenDisplay.setActionBar({ translate: "sag.helpers.dropped" });
   }
   // The game knocks shoulder riders off on falls and in water; equipped ones get re-seated when they catch up
   remountStrays(player) {
     for (const helper of this.equippedNearby(player, Config.REMOUNT_DISTANCE)) {
       if (this.ridersOf(player).length >= Config.MAX_ON_SHOULDERS) return;
-      this.seat(player, helper);
+      player.getComponent("minecraft:rideable")?.addRider(helper.entity);
     }
   }
   equippedNearby(player, distance) {
     return player.dimension.getEntities({ families: ["helper"], location: player.location, maxDistance: distance }).map(Helper.from).filter((h) => h !== void 0 && h.isEquipped && h.isOwnedBy(player) && !h.isRiding);
-  }
-  notify(player, translationKey) {
-    player.onScreenDisplay.setActionBar({ translate: translationKey });
   }
 };
 
