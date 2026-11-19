@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "sag:batty",
@@ -19,17 +19,16 @@
       "scripts": {
         "pre_animation": [
           "variable.sag_sitting = query.property('sag:sitting');"
+        ],
+        "animate": [
+          "move"
         ]
       },
       "animations": {
         "resting": "animation.bat.resting",
-        "flying": "animation.bat.flying"
+        "flying": "animation.bat.flying",
+        "move": "controller.animation.batty.move"
       },
-      "animation_controllers": [
-        {
-          "move": "controller.animation.batty.move"
-        }
-      ],
       "render_controllers": [
         "controller.render.batty"
       ]

@@ -44,4 +44,4 @@ Compila y copia ambos packs a la carpeta de desarrollo de Minecraft:
 ```powershell
 .\deploy.ps1
 ```
-Después en Minecraft: crear o abrir un mundo, activar ambos packs en Behavior Packs / Resource Packs (dentro del mundo), y en Experimentos no hace falta nada: el script usa la API estable `@minecraft/server` 2.0.0.
+Después en Minecraft: crear o abrir un mundo, activar ambos packs en Behavior Packs / Resource Packs (dentro del mundo), y en Experimentos no hace falta nada: el script usa la API estable `@minecraft/server` 2.11.0 (Minecraft 1.26.60+). Formatos: entidades BP 1.26.50, client entities 1.10.0, como los samples vanilla.

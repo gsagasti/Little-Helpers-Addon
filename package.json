@@ -12,7 +12,7 @@
     "dev": "pwsh -File ./deploy.ps1 -Watch"
   },
   "devDependencies": {
-    "@minecraft/server": "2.0.0",
+    "@minecraft/server": "2.11.0",
     "esbuild": "^0.25.0",
     "typescript": "^5.6.0"
   }

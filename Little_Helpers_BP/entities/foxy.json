@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.50",
   "minecraft:entity": {
     "description": {
       "identifier": "sag:foxy",
@@ -16,11 +16,17 @@
     },
     "components": {
       "minecraft:type_family": {
-        "family": ["foxy", "helper", "mob"]
+        "family": [
+          "foxy",
+          "helper",
+          "mob"
+        ]
       },
       "minecraft:tameable": {
         "probability": 0.33,
-        "tame_items": ["sweet_berries"],
+        "tame_items": [
+          "sweet_berries"
+        ],
         "tame_event": {
           "event": "sag:on_tame",
           "target": "self"
@@ -52,10 +58,6 @@
         "suffocate_time": 0
       },
       "minecraft:physics": {},
-      "minecraft:pushable": {
-        "is_pushable": true,
-        "is_pushable_by_piston": true
-      },
       "minecraft:persistent": {},
       "minecraft:nameable": {},
       "minecraft:leashable": {},
@@ -63,7 +65,7 @@
       "minecraft:damage_sensor": {
         "triggers": {
           "cause": "fall",
-          "deals_damage": false
+          "deals_damage": "no"
         }
       },
       "minecraft:hurt_on_condition": {
@@ -94,14 +96,18 @@
       "minecraft:behavior.look_at_player": {
         "priority": 8,
         "look_distance": 6
-      }
+      },
+      "minecraft:pushable_by_block": {},
+      "minecraft:pushable_by_entity": {}
     },
     "component_groups": {
       "sag:wild": {
         "minecraft:behavior.tempt": {
           "priority": 4,
           "speed_multiplier": 1.25,
-          "items": ["sweet_berries"]
+          "items": [
+            "sweet_berries"
+          ]
         },
         "minecraft:behavior.random_stroll": {
           "priority": 7
@@ -123,9 +129,20 @@
               "on_interact": {
                 "filters": {
                   "all_of": [
-                    { "test": "is_owner", "subject": "other" },
-                    { "test": "is_sneaking", "subject": "other", "value": false },
-                    { "test": "is_riding", "subject": "self", "value": false }
+                    {
+                      "test": "is_owner",
+                      "subject": "other"
+                    },
+                    {
+                      "test": "is_sneaking",
+                      "subject": "other",
+                      "value": false
+                    },
+                    {
+                      "test": "is_riding",
+                      "subject": "self",
+                      "value": false
+                    }
                   ]
                 },
                 "event": "sag:toggle_sit",
@@ -157,39 +174,61 @@
       },
       "sag:shoulder": {
         "minecraft:type_family": {
-          "family": ["foxy", "helper", "mob", "parrot_tame"]
+          "family": [
+            "foxy",
+            "helper",
+            "mob",
+            "parrot_tame"
+          ]
         }
       }
     },
     "events": {
       "minecraft:entity_spawned": {
         "add": {
-          "component_groups": ["sag:wild"]
+          "component_groups": [
+            "sag:wild"
+          ]
         }
       },
       "sag:on_tame": {
         "remove": {
-          "component_groups": ["sag:wild"]
+          "component_groups": [
+            "sag:wild"
+          ]
         },
         "add": {
-          "component_groups": ["sag:tame", "sag:following"]
+          "component_groups": [
+            "sag:tame",
+            "sag:following"
+          ]
         }
       },
       "sag:toggle_sit": {
         "sequence": [
           {
-            "filters": { "test": "bool_property", "domain": "sag:sitting", "value": false },
+            "filters": {
+              "test": "bool_property",
+              "domain": "sag:sitting",
+              "value": false
+            },
             "trigger": "sag:sit"
           },
           {
-            "filters": { "test": "bool_property", "domain": "sag:sitting", "value": true },
+            "filters": {
+              "test": "bool_property",
+              "domain": "sag:sitting",
+              "value": true
+            },
             "trigger": "sag:stand"
           }
         ]
       },
       "sag:sit": {
         "remove": {
-          "component_groups": ["sag:following"]
+          "component_groups": [
+            "sag:following"
+          ]
         },
         "set_property": {
           "sag:sitting": true
@@ -197,7 +236,9 @@
       },
       "sag:stand": {
         "add": {
-          "component_groups": ["sag:following"]
+          "component_groups": [
+            "sag:following"
+          ]
         },
         "set_property": {
           "sag:sitting": false
@@ -205,7 +246,10 @@
       },
       "sag:equip": {
         "add": {
-          "component_groups": ["sag:shoulder", "sag:following"]
+          "component_groups": [
+            "sag:shoulder",
+            "sag:following"
+          ]
         },
         "set_property": {
           "sag:sitting": false
@@ -213,7 +257,9 @@
       },
       "sag:unequip": {
         "remove": {
-          "component_groups": ["sag:shoulder"]
+          "component_groups": [
+            "sag:shoulder"
+          ]
         }
       }
     }

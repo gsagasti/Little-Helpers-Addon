@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.17.0",
   "minecraft:spawn_rules": {
     "description": {
       "identifier": "sag:foxy",
@@ -22,8 +22,14 @@
         },
         "minecraft:biome_filter": {
           "any_of": [
-            { "test": "has_biome_tag", "value": "taiga" },
-            { "test": "has_biome_tag", "value": "grove" }
+            {
+              "test": "has_biome_tag",
+              "value": "taiga"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "grove"
+            }
           ]
         }
       }

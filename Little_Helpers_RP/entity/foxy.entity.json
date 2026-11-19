@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "sag:foxy",
@@ -19,18 +19,17 @@
       "scripts": {
         "pre_animation": [
           "variable.sag_sitting = query.property('sag:sitting');"
+        ],
+        "animate": [
+          "general"
         ]
       },
       "animations": {
         "walk": "animation.quadruped.walk",
         "sit": "animation.fox.sit",
-        "look_at_target": "animation.common.look_at_target"
+        "look_at_target": "animation.common.look_at_target",
+        "general": "controller.animation.foxy.general"
       },
-      "animation_controllers": [
-        {
-          "general": "controller.animation.foxy.general"
-        }
-      ],
       "render_controllers": [
         "controller.render.foxy"
       ]
