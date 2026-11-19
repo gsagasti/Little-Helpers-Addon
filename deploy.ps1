@@ -1,4 +1,4 @@
-# Builds src/ -> Little_Helpers_B/scripts/main.js and copies both packs into Minecraft's dev folders.
+# Builds src/ -> Little_Helpers_BP/scripts/main.js and copies both packs into Minecraft's dev folders.
 #   .\deploy.ps1             build + copy once
 #   .\deploy.ps1 -SkipBuild  copy only
 #   .\deploy.ps1 -Watch      keep running: on every save, rebuild (if src changed) and copy again
@@ -10,14 +10,14 @@ $dev  = Join-Path $env:APPDATA "Minecraft Bedrock\Users\Shared\games\com.mojang"
 if (-not (Test-Path $dev)) { throw "Minecraft dev folder not found: $dev" }
 
 $packs = @{
-  "Little_Helpers_B" = Join-Path $dev "development_behavior_packs\Little_Helpers_B"
-  "Little_Helpers_R" = Join-Path $dev "development_resource_packs\Little_Helpers_R"
+  "Little_Helpers_BP" = Join-Path $dev "development_behavior_packs\Little_Helpers_BP"
+  "Little_Helpers_RP" = Join-Path $dev "development_resource_packs\Little_Helpers_RP"
 }
 
 function Invoke-Build([switch]$Fast) {
   Push-Location $root
   try {
-    if ($Fast) { npx esbuild src/main.ts --bundle --format=esm --target=es2022 --external:@minecraft/server --outfile=Little_Helpers_B/scripts/main.js --log-level=warning }
+    if ($Fast) { npx esbuild src/main.ts --bundle --format=esm --target=es2022 --external:@minecraft/server --outfile=Little_Helpers_BP/scripts/main.js --log-level=warning }
     else { npm run build }
     if ($LASTEXITCODE -ne 0) { throw "build failed" }
   } finally { Pop-Location }
@@ -36,7 +36,7 @@ if (-not $SkipBuild) { Invoke-Build }
 Copy-Packs
 if (-not $Watch) { return }
 
-Write-Host "watching src, Little_Helpers_B and Little_Helpers_R (Ctrl+C to stop)"
+Write-Host "watching src, Little_Helpers_BP and Little_Helpers_RP (Ctrl+C to stop)"
 $watcher = [System.IO.FileSystemWatcher]::new($root)
 $watcher.IncludeSubdirectories = $true
 $watcher.EnableRaisingEvents = $true
@@ -47,7 +47,7 @@ while ($true) {
   $change = $watcher.WaitForChanged([System.IO.WatcherChangeTypes]::All, 1000)
   if ($change.TimedOut) { continue }
   $path = $change.Name
-  if ($path -notmatch '^(src|Little_Helpers_B|Little_Helpers_R)[\\/]' -or $path -like 'Little_Helpers_B\scripts\*') { continue }
+  if ($path -notmatch '^(src|Little_Helpers_BP|Little_Helpers_RP)[\\/]' -or $path -like 'Little_Helpers_BP\scripts\*') { continue }
   Start-Sleep -Milliseconds 300   # let the editor finish writing
   try {
     if ($path -like 'src\*') { Invoke-Build -Fast }
