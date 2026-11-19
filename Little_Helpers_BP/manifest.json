@@ -4,31 +4,51 @@
     "name": "Little Helpers",
     "description": "Mini animals that help their owner. Froggy: jump boost + slow falling.",
     "uuid": "f99c6def-fa27-4a6a-ac1a-749e63fb7f15",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 21, 90]
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "b14e6dcb-92db-45fd-93e5-8a0a4888bf0a",
-      "version": [1, 0, 0]
+      "version": [
+        1,
+        0,
+        0
+      ]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "ee2dd201-2133-4e61-9bd3-26c298fbc199",
-      "version": [1, 0, 0],
+      "version": [
+        1,
+        0,
+        0
+      ],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "module_name": "@minecraft/server",
-      "version": "2.0.0"
+      "version": "2.11.0"
     },
     {
       "uuid": "656daeae-0f2d-4ddb-adbc-b3eb5384275f",
-      "version": [1, 0, 0]
+      "version": [
+        1,
+        0,
+        0
+      ]
     }
   ]
 }

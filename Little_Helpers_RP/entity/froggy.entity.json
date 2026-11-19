@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "sag:froggy",
@@ -19,6 +19,9 @@
       "scripts": {
         "pre_animation": [
           "variable.sag_sitting = query.property('sag:sitting');"
+        ],
+        "animate": [
+          "general"
         ]
       },
       "animations": {
@@ -26,13 +29,9 @@
         "jump": "animation.frog.jump",
         "swim": "animation.frog.swim",
         "idle_water": "animation.frog.idle.water",
-        "look_at_target": "animation.common.look_at_target"
+        "look_at_target": "animation.common.look_at_target",
+        "general": "controller.animation.froggy.general"
       },
-      "animation_controllers": [
-        {
-          "general": "controller.animation.froggy.general"
-        }
-      ],
       "render_controllers": [
         "controller.render.froggy"
       ]
