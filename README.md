@@ -24,9 +24,9 @@ Aparecen raramente en su bioma (peso 1 contra ~10 del animal vanilla, siempre de
 El resto (sentar, seguir, hombro) es igual para todos.
 
 ## Carpetas
-- `Little_Helpers_B`: behavior pack (entidad JSON y el script compilado `scripts/main.js`, generado, no se edita a mano).
+- `Little_Helpers_BP`: behavior pack (entidad JSON y el script compilado `scripts/main.js`, generado, no se edita a mano).
 - `src/`: código fuente en TypeScript. `main.ts` arranca `LittleHelpersAddon` (`addon.ts`), que maneja hombro, buffs y sneak. `helpers.ts` tiene `HelperType`, `Froggy` y `Helper`. Los números ajustables están en `config.ts`.
-- `Little_Helpers_R`: resource pack (modelo vanilla del frog escalado 0.6, textura teal, sonidos, textos).
+- `Little_Helpers_RP`: resource pack (modelo vanilla del frog escalado 0.6, textura teal, sonidos, textos).
 
 ## Desarrollo
 Requiere Node 22+. Primera vez:
