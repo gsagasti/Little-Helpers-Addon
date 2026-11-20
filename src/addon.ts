@@ -8,7 +8,7 @@ export class LittleHelpersAddon {
   start(): void {
     world.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
-    world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => this.onEntityDie(deadEntity, damageSource.damagingEntity));
+    world.afterEvents.entityDie.subscribe(({ deadEntity }) => this.onEntityDie(deadEntity));
     system.runInterval(() => this.sampleSneak(), Config.SNEAK_SAMPLE_TICKS);
     system.runInterval(() => this.refresh(), Config.REFRESH_INTERVAL_TICKS);
   }
@@ -37,16 +37,10 @@ export class LittleHelpersAddon {
     if (helper && !helper.isEquipped) helper.unequip();
   }
 
-  private onEntityDie(victim: Entity, killer: Entity | undefined): void {
-    // the owner dying drops the helpers for good; they still follow on foot after respawn
+  // the owner dying drops the helpers for good; they still follow on foot after respawn
+  private onEntityDie(victim: Entity): void {
     const dead = world.getAllPlayers().find((p) => p.id === victim.id);
-    if (dead) {
-      this.dismountAll(dead);
-      return;
-    }
-    const owner = killer && world.getAllPlayers().find((p) => p.id === killer.id);
-    if (!owner || Helper.from(victim)) return;
-    for (const helper of this.ridersOf(owner)) helper.type.onOwnerKill(owner, victim);
+    if (dead) this.dismountAll(dead);
   }
 
   private sampleSneak(): void {

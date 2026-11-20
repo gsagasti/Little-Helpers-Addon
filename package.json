@@ -2,7 +2,7 @@
   "name": "little-helpers-addon",
   "version": "1.0.0",
   "private": true,
-  "description": "Minecraft Bedrock addon: tiny tameable animals that ride on your shoulders and give buffs",
+  "description": "Minecraft Bedrock addon: dragons hatched in an incubator that ride on your shoulders and give buffs",
   "type": "module",
   "scripts": {
     "build": "npm run typecheck && esbuild src/main.ts --bundle --format=esm --target=es2022 --external:@minecraft/server --outfile=Little_Helpers_BP/scripts/main.js",
