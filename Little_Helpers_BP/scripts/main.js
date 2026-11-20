@@ -89,6 +89,7 @@ var LittleHelpersAddon = class {
     const { player } = event;
     const helper = Helper.from(event.target);
     if (!helper || !helper.isOwnedBy(player) || helper.entity.getProperty("sag:adult") !== true) return;
+    if (event.itemStack?.typeId === "minecraft:golden_apple") return;
     if (!player.isSneaking) {
       system.run(() => helper.isValid && helper.unequip());
       return;
@@ -219,7 +220,16 @@ var Growth = class _Growth {
     dragon.setDynamicProperty(_Growth.AGE_PROP, age);
     if (age < Config.GROW_TICKS) return;
     dragon.triggerEvent("sag:grow_up");
-    dragon.dimension.spawnParticle("minecraft:heart_particle", { x: dragon.location.x, y: dragon.location.y + 0.8, z: dragon.location.z });
+    const { dimension, location } = dragon;
+    dimension.spawnParticle("minecraft:heart_particle", { x: location.x, y: location.y + 0.8, z: location.z });
+    dimension.spawnParticle("minecraft:crop_growth_emitter", location);
+    for (let i = 0; i < 16; i++) {
+      dimension.spawnParticle("minecraft:totem_particle", {
+        x: location.x + Math.random() - 0.5,
+        y: location.y + Math.random() * 0.8,
+        z: location.z + Math.random() - 0.5
+      });
+    }
   }
   eatOne(player) {
     if (player.getGameMode() === GameMode.Creative) return;
@@ -316,6 +326,20 @@ var Incubation = class _Incubation {
     if (stage < 3 && stage > egg.getProperty("sag:stage")) egg.dimension.playSound("block.turtle_egg.crack", egg.location);
     egg.setProperty("sag:stage", stage);
     egg.setProperty("sag:heated", heated);
+    if (heated) this.emitHeat(egg, stage);
+  }
+  // Flames lick around the egg while it is warm, and it starts to smoke once the shell is deeply cracked
+  emitHeat(egg, stage) {
+    const { dimension, location } = egg;
+    for (let i = 0; i < 3; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      dimension.spawnParticle("minecraft:basic_flame_particle", {
+        x: location.x + Math.cos(angle) * 0.32,
+        y: location.y + 0.05,
+        z: location.z + Math.sin(angle) * 0.32
+      });
+    }
+    if (stage >= 2) dimension.spawnParticle("minecraft:basic_smoke_particle", { x: location.x, y: location.y + 0.6, z: location.z });
   }
   isHeated(incubator) {
     const below = incubator.below();

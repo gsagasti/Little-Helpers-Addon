@@ -55,7 +55,16 @@ export class Growth {
     dragon.setDynamicProperty(Growth.AGE_PROP, age);
     if (age < Config.GROW_TICKS) return;
     dragon.triggerEvent("sag:grow_up");
-    dragon.dimension.spawnParticle("minecraft:heart_particle", { x: dragon.location.x, y: dragon.location.y + 0.8, z: dragon.location.z });
+    const { dimension, location } = dragon;
+    dimension.spawnParticle("minecraft:heart_particle", { x: location.x, y: location.y + 0.8, z: location.z });
+    dimension.spawnParticle("minecraft:crop_growth_emitter", location);
+    for (let i = 0; i < 16; i++) {
+      dimension.spawnParticle("minecraft:totem_particle", {
+        x: location.x + Math.random() - 0.5,
+        y: location.y + Math.random() * 0.8,
+        z: location.z + Math.random() - 0.5,
+      });
+    }
   }
 
   private eatOne(player: Player): void {

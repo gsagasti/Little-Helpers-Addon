@@ -1,0 +1,21 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "sag:fire_dragon": {
+        "volume": 0.35,
+        "pitch": [
+          1.7,
+          2.1
+        ],
+        "events": {
+          "ambient": "sag.dragon.ambient",
+          "hurt": "sag.dragon.hurt",
+          "death": {
+            "sound": "sag.dragon.death",
+            "pitch": 1.3
+          }
+        }
+      }
+    }
+  }
+}
