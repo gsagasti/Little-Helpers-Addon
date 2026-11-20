@@ -27,6 +27,7 @@
       "animations": {
         "resting": "animation.bat.resting",
         "flying": "animation.bat.flying",
+        "idle": "animation.batty.idle",
         "move": "controller.animation.batty.move"
       },
       "render_controllers": [

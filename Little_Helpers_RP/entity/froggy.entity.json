@@ -29,6 +29,7 @@
         "jump": "animation.frog.jump",
         "swim": "animation.frog.swim",
         "idle_water": "animation.frog.idle.water",
+        "idle": "animation.froggy.idle",
         "look_at_target": "animation.common.look_at_target",
         "general": "controller.animation.froggy.general"
       },

@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.froggy.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "body": {
+          "scale": [1, "1 + math.sin(query.anim_time * 180) * 0.04", 1]
+        },
+        "croaking_body": {
+          "scale": "1 + math.sin(query.anim_time * 180) * 0.1"
+        }
+      }
+    }
+  }
+}

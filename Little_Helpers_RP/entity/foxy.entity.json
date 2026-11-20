@@ -27,6 +27,7 @@
       "animations": {
         "walk": "animation.quadruped.walk",
         "sit": "animation.fox.sit",
+        "idle": "animation.foxy.idle",
         "look_at_target": "animation.common.look_at_target",
         "general": "controller.animation.foxy.general"
       },

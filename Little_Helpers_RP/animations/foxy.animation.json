@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.foxy.idle": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "head": {
+          "rotation": [0, 0, "math.sin(query.anim_time * 90) * 8"]
+        },
+        "tail": {
+          "rotation": [0, 0, "math.sin(query.anim_time * 360) * 10"]
+        }
+      }
+    }
+  }
+}
