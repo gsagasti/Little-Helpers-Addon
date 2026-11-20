@@ -17,7 +17,8 @@ export class LittleHelpersAddon {
   private onInteract(event: PlayerInteractWithEntityBeforeEvent): void {
     const { player } = event;
     const helper = Helper.from(event.target);
-    if (!helper || !helper.isOwnedBy(player)) return;
+    // babies cannot ride; only grown helpers get past this point
+    if (!helper || !helper.isOwnedBy(player) || helper.entity.getProperty("sag:adult") !== true) return;
 
     if (!player.isSneaking) {
       system.run(() => helper.isValid && helper.unequip());
