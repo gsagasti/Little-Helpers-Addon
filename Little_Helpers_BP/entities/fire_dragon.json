@@ -77,16 +77,17 @@
       "minecraft:behavior.float": {
         "priority": 0
       },
-      "minecraft:behavior.panic": {
-        "priority": 1,
-        "speed_multiplier": 1.5
-      },
       "minecraft:behavior.look_at_player": {
         "priority": 8,
         "look_distance": 6
       },
       "minecraft:pushable_by_block": {},
-      "minecraft:pushable_by_entity": {}
+      "minecraft:pushable_by_entity": {},
+      "minecraft:ambient_sound_interval": {
+        "event_name": "ambient",
+        "range": 20.0,
+        "value": 12.0
+      }
     },
     "component_groups": {
       "sag:wild": {
@@ -104,6 +105,10 @@
         "minecraft:behavior.random_stroll": {
           "priority": 7,
           "speed_multiplier": 0.8
+        },
+        "minecraft:behavior.panic": {
+          "priority": 1,
+          "speed_multiplier": 1.5
         }
       },
       "sag:tame": {
@@ -158,7 +163,7 @@
           "filters": {
             "test": "owner_distance",
             "operator": ">",
-            "value": 12
+            "value": 36
           }
         },
         "minecraft:behavior.random_stroll": {

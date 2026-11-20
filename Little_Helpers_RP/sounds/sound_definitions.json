@@ -1,0 +1,29 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "sag.dragon.ambient": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/enderdragon/growl1",
+        "sounds/mob/enderdragon/growl2",
+        "sounds/mob/enderdragon/growl3",
+        "sounds/mob/enderdragon/growl4"
+      ]
+    },
+    "sag.dragon.hurt": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/enderdragon/hit1",
+        "sounds/mob/enderdragon/hit2",
+        "sounds/mob/enderdragon/hit3",
+        "sounds/mob/enderdragon/hit4"
+      ]
+    },
+    "sag.dragon.death": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/enderdragon/growl2"
+      ]
+    }
+  }
+}

@@ -61,28 +61,28 @@
       "bones": {
         "leg_front_left": {
           "rotation": [
-            "math.cos(query.anim_time * 14) * 32",
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * 32",
             0,
             0
           ]
         },
         "leg_front_right": {
           "rotation": [
-            "math.cos(query.anim_time * 14) * -32",
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * -32",
             0,
             0
           ]
         },
         "leg_back_left": {
           "rotation": [
-            "math.cos(query.anim_time * 14) * -32",
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * -32",
             0,
             0
           ]
         },
         "leg_back_right": {
           "rotation": [
-            "math.cos(query.anim_time * 14) * 32",
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * 32",
             0,
             0
           ]
@@ -111,6 +111,20 @@
             0,
             40,
             0
+          ]
+        },
+        "wing_left": {
+          "rotation": [
+            0,
+            0,
+            "query.property('sag:adult') ? 30 : 0"
+          ]
+        },
+        "wing_right": {
+          "rotation": [
+            0,
+            0,
+            "query.property('sag:adult') ? -30 : 0"
           ]
         }
       }
