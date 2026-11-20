@@ -8,3 +8,4 @@ entity.sag:fire_dragon_egg_entity.name=Fire Dragon Egg
 sag.incubator.occupied=This incubator already holds an egg
 entity.sag:fire_dragon.name=Fire Dragon
 item.spawn_egg.entity.sag:fire_dragon.name=Fire Dragon Spawn Egg
+tile.sag:dragon_nest.name=Dragon Nest

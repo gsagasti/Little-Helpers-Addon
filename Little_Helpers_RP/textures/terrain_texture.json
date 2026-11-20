@@ -6,6 +6,9 @@
   "texture_data": {
     "sag_incubator": {
       "textures": "textures/blocks/incubator"
+    },
+    "sag_dragon_nest": {
+      "textures": "textures/blocks/dragon_nest"
     }
   }
 }
