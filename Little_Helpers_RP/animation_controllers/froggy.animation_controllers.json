@@ -6,7 +6,6 @@
       "states": {
         "on_land": {
           "animations": [
-            "look_at_target",
             { "walk": "math.min(1.0, query.modified_move_speed * 10)" }
           ],
           "transitions": [
@@ -17,7 +16,7 @@
           ]
         },
         "resting": {
-          "animations": ["look_at_target", "idle"],
+          "animations": ["idle"],
           "transitions": [
             { "on_land": "!query.is_riding && !variable.sag_sitting" }
           ]
