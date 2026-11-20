@@ -7,14 +7,15 @@ En construcción, por etapas:
 
 1. ~~Sacar los helpers de prueba (Froggy, Foxy, Batty).~~
 2. ~~Ítem huevo e incubadora.~~
-3. Entidad huevo: se incuba con calor, se bambolea, se agrieta y eclosiona.
-4. Dragón bebé: se doma con manzana dorada, te sigue y se sienta.
+3. ~~Entidad huevo: se incuba con calor, se bambolea, se agrieta y eclosiona.~~
+4. ~~Dragón bebé: se doma con manzana dorada, te sigue y se sienta.~~
 5. Crecimiento a adulto: resistencia al fuego y hombro (se encoge al subir).
 6. Nidos raros en el mundo.
 7. Terminaciones y más elementos.
 
 ## Qué hay hoy
-- `sag:fire_dragon_egg`: huevo de dragón de fuego (ítem, por ahora solo desde creativo o `/give`).
+- `sag:fire_dragon_egg`: huevo de dragón de fuego (ítem, por ahora solo desde creativo o `/give`). Se usa sobre la incubadora; con una fogata encendida, fuego, lava o magma debajo se incuba y nace el dragón. Pegarle al huevo lo devuelve como ítem.
+- `sag:fire_dragon`: dragón de fuego bebé. Se doma con manzana dorada (1 de cada 3 intentos), te sigue y se sienta con clic.
 - `sag:incubator`: incubadora. Receta en mesa de crafteo:
 
   ```
