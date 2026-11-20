@@ -10,7 +10,14 @@ var Config = {
   SNEAK_SAMPLE_TICKS: 5,
   SNEAK_HOLD_TICKS: 30,
   REMOUNT_DISTANCE: 2.5,
-  RELEASE_DISTANCE: 6
+  RELEASE_DISTANCE: 6,
+  INCUBATION_TICKS: 600,
+  // DEBUG: 30 s. The real value is 6000 (5 min)
+  FIRST_CRACK_AT: 0.4,
+  // shares of the incubation after which the shell shows light, then deep cracks
+  DEEP_CRACK_AT: 0.7,
+  HATCH_TICKS: 40,
+  EGG_TICK_INTERVAL: 20
 };
 
 // src/helpers.ts
@@ -149,5 +156,107 @@ var LittleHelpersAddon = class {
   }
 };
 
+// src/incubation.ts
+import {
+  EquipmentSlot,
+  GameMode,
+  ItemStack,
+  system as system2,
+  world as world2
+} from "@minecraft/server";
+var Incubation = class _Incubation {
+  static EGG_ITEM = "sag:fire_dragon_egg";
+  static EGG_ENTITY = "sag:fire_dragon_egg_entity";
+  static DRAGON = "sag:fire_dragon";
+  static INCUBATOR = "sag:incubator";
+  static PROGRESS_PROP = "sag:progress";
+  static HEAT_SOURCES = [
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:lava",
+    "minecraft:flowing_lava",
+    "minecraft:magma"
+  ];
+  start() {
+    world2.beforeEvents.playerInteractWithBlock.subscribe((event) => this.onUseOnBlock(event));
+    world2.afterEvents.entityHitEntity.subscribe((event) => this.onHit(event));
+    system2.runInterval(() => this.tick(), Config.EGG_TICK_INTERVAL);
+  }
+  onUseOnBlock(event) {
+    const { player, block } = event;
+    if (block.typeId !== _Incubation.INCUBATOR || event.itemStack?.typeId !== _Incubation.EGG_ITEM) return;
+    event.cancel = true;
+    if (!event.isFirstEvent) return;
+    system2.run(() => {
+      if (!player.isValid || !block.isValid) return;
+      const nest = { x: block.x + 0.5, y: block.y + 0.375, z: block.z + 0.5 };
+      const occupied = block.dimension.getEntities({ type: _Incubation.EGG_ENTITY, location: nest, maxDistance: 0.6 }).length > 0;
+      if (occupied) {
+        player.onScreenDisplay.setActionBar({ translate: "sag.incubator.occupied" });
+        return;
+      }
+      block.dimension.spawnEntity(_Incubation.EGG_ENTITY, nest);
+      block.dimension.playSound("block.turtle_egg.drop", nest);
+      if (player.getGameMode() !== GameMode.Creative) {
+        player.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, void 0);
+      }
+    });
+  }
+  // Hitting the egg takes it back out as an item; its progress is lost
+  onHit(event) {
+    const egg = event.hitEntity;
+    if (egg.typeId !== _Incubation.EGG_ENTITY || !egg.isValid) return;
+    this.popOut(egg);
+  }
+  tick() {
+    for (const dimensionId of ["overworld", "nether", "the_end"]) {
+      for (const egg of world2.getDimension(dimensionId).getEntities({ type: _Incubation.EGG_ENTITY })) {
+        const incubator = egg.dimension.getBlock(egg.location);
+        if (!incubator) continue;
+        if (incubator.typeId !== _Incubation.INCUBATOR) {
+          this.popOut(egg);
+          continue;
+        }
+        this.incubate(egg, this.isHeated(incubator));
+      }
+    }
+  }
+  incubate(egg, heated) {
+    let progress = egg.getDynamicProperty(_Incubation.PROGRESS_PROP) ?? 0;
+    const hatching = progress >= Config.INCUBATION_TICKS;
+    if (heated || hatching) progress += Config.EGG_TICK_INTERVAL;
+    egg.setDynamicProperty(_Incubation.PROGRESS_PROP, progress);
+    if (progress >= Config.INCUBATION_TICKS + Config.HATCH_TICKS) {
+      this.hatch(egg);
+      return;
+    }
+    const share = progress / Config.INCUBATION_TICKS;
+    const stage = share >= 1 ? 3 : share >= Config.DEEP_CRACK_AT ? 2 : share >= Config.FIRST_CRACK_AT ? 1 : 0;
+    if (stage < 3 && stage > egg.getProperty("sag:stage")) egg.dimension.playSound("block.turtle_egg.crack", egg.location);
+    egg.setProperty("sag:stage", stage);
+    egg.setProperty("sag:heated", heated);
+  }
+  isHeated(incubator) {
+    const below = incubator.below();
+    if (!below || !_Incubation.HEAT_SOURCES.includes(below.typeId)) return false;
+    return below.permutation.getState("extinguished") !== true;
+  }
+  // The shell breaks and the baby dragon appears on top of the incubator, on its own
+  hatch(egg) {
+    const { dimension, location } = egg;
+    dimension.spawnParticle("minecraft:egg_destroy_emitter", { x: location.x, y: location.y + 0.3, z: location.z });
+    dimension.playSound("block.turtle_egg.break", location);
+    dimension.spawnEntity(_Incubation.DRAGON, { x: location.x, y: location.y + 0.35, z: location.z });
+    egg.remove();
+  }
+  popOut(egg) {
+    egg.dimension.spawnItem(new ItemStack(_Incubation.EGG_ITEM, 1), egg.location);
+    egg.remove();
+  }
+};
+
 // src/main.ts
 new LittleHelpersAddon().start();
+new Incubation().start();

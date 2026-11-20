@@ -1,0 +1,27 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.sag.dragon.general": {
+      "initial_state": "standing",
+      "states": {
+        "standing": {
+          "animations": [
+            "look_at_target",
+            { "walk": "query.modified_move_speed" }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "sitting": "query.property('sag:sitting')" }
+          ]
+        },
+        "sitting": {
+          "animations": ["sit", "look_at_target"],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "standing": "!query.property('sag:sitting')" }
+          ]
+        }
+      }
+    }
+  }
+}

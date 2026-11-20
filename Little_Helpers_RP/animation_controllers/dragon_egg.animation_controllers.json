@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.sag.dragon_egg.incubation": {
+      "initial_state": "cold",
+      "states": {
+        "cold": {
+          "blend_transition": 0.2,
+          "transitions": [
+            { "hatching": "query.property('sag:stage') == 3" },
+            { "cracking": "query.property('sag:heated') && query.property('sag:stage') == 2" },
+            { "warming": "query.property('sag:heated') && query.property('sag:stage') < 2" }
+          ]
+        },
+        "warming": {
+          "animations": ["wobble"],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "cold": "!query.property('sag:heated') || query.property('sag:stage') > 1" }
+          ]
+        },
+        "cracking": {
+          "animations": ["shake"],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "cold": "!query.property('sag:heated') || query.property('sag:stage') != 2" }
+          ]
+        },
+        "hatching": {
+          "animations": ["hatch"]
+        }
+      }
+    }
+  }
+}
