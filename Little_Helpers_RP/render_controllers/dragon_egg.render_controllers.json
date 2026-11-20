@@ -1,0 +1,19 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.sag.dragon_egg": {
+      "arrays": {
+        "textures": {
+          "Array.stages": ["Texture.intact", "Texture.cracked_light", "Texture.cracked", "Texture.cracked"]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        { "*": "Material.default" }
+      ],
+      "textures": [
+        "Array.stages[query.property('sag:stage')]"
+      ]
+    }
+  }
+}

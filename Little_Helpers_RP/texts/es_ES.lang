@@ -4,3 +4,7 @@ action.interact.sag_sit=Sentar / Levantar
 sag.helpers.full=Ya tenés 2 helpers en los hombros
 sag.helpers.dropped=Los helpers se bajaron
 sag.helpers.mounted=%s se subió a tu hombro
+entity.sag:fire_dragon_egg_entity.name=Huevo de dragón de fuego
+sag.incubator.occupied=Esta incubadora ya tiene un huevo
+entity.sag:fire_dragon.name=Dragón de fuego
+item.spawn_egg.entity.sag:fire_dragon.name=Huevo de dragón de fuego (creativo)

@@ -4,3 +4,7 @@ action.interact.sag_sit=Sit / Stand
 sag.helpers.full=You already have 2 helpers on your shoulders
 sag.helpers.dropped=Helpers hopped off
 sag.helpers.mounted=%s hopped onto your shoulder
+entity.sag:fire_dragon_egg_entity.name=Fire Dragon Egg
+sag.incubator.occupied=This incubator already holds an egg
+entity.sag:fire_dragon.name=Fire Dragon
+item.spawn_egg.entity.sag:fire_dragon.name=Fire Dragon Spawn Egg
