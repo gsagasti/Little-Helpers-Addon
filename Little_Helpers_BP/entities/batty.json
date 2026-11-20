@@ -112,9 +112,7 @@
         },
         "minecraft:behavior.random_fly": {
           "priority": 7,
-          "avoid_damage_blocks": true,
           "can_land_on_trees": true,
-          "y_offset": 0,
           "speed_multiplier": 1.0,
           "xz_dist": 10,
           "y_dist": 2
@@ -177,9 +175,7 @@
         },
         "minecraft:behavior.random_fly": {
           "priority": 7,
-          "avoid_damage_blocks": true,
           "can_land_on_trees": true,
-          "y_offset": 0,
           "speed_multiplier": 1.0,
           "xz_dist": 4,
           "y_dist": 1
