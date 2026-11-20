@@ -21,6 +21,7 @@
           "variable.sag_sitting = query.property('sag:sitting');"
         ],
         "animate": [
+          { "idle": "query.is_tamed" },
           "general"
         ]
       },
