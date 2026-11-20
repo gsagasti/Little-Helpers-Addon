@@ -1,13 +1,12 @@
 import type { Entity, Player } from "@minecraft/server";
-import { Config } from "./config.js";
 
 export interface HelperEffect {
   readonly id: string;
   readonly amplifier: number;
 }
 
-export abstract class HelperType {
-  protected constructor(
+export class HelperType {
+  constructor(
     public readonly entityId: string,
     private readonly effects: readonly HelperEffect[],
   ) {}
@@ -18,52 +17,10 @@ export abstract class HelperType {
       player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier + stacks - 1, showParticles: false });
     }
   }
-
-  onOwnerKill(_owner: Player, _victim: Entity): void {}
 }
 
-export class Froggy extends HelperType {
-  static readonly ENTITY_ID = "sag:froggy";
-
-  constructor() {
-    super(Froggy.ENTITY_ID, [
-      { id: "jump_boost", amplifier: 0 },
-      { id: "slow_falling", amplifier: 0 },
-    ]);
-  }
-}
-
-// Looting: a chance of one extra roll of the victim's own loot table, rolled once per Foxy on the shoulders
-export class Foxy extends HelperType {
-  static readonly ENTITY_ID = "sag:foxy";
-
-  constructor() {
-    super(Foxy.ENTITY_ID, []);
-  }
-
-  override onOwnerKill(owner: Player, victim: Entity): void {
-    if (Math.random() >= Config.FOXY_LOOT_CHANCE) return;
-    if (!victim.typeId.startsWith("minecraft:") || victim.typeId === "minecraft:player") return;
-    const { x, y, z } = victim.location;
-    const table = `entities/${victim.typeId.slice("minecraft:".length)}`;
-    try {
-      victim.dimension.runCommand(`loot spawn ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)} loot "${table}"`);
-      owner.onScreenDisplay.setActionBar({ translate: "sag.helpers.foxy_loot" });
-    } catch {
-      // mobs without a loot table of their own (e.g. some variants) just give nothing
-    }
-  }
-}
-
-export class Batty extends HelperType {
-  static readonly ENTITY_ID = "sag:batty";
-
-  constructor() {
-    super(Batty.ENTITY_ID, [{ id: "night_vision", amplifier: 0 }]);
-  }
-}
-
-export const HELPER_TYPES: readonly HelperType[] = [new Froggy(), new Foxy(), new Batty()];
+// Filled in when the first dragon exists
+export const HELPER_TYPES: readonly HelperType[] = [];
 
 // A live helper entity. "Equipped" = the owner put it on a shoulder and has not taken it off;
 // it is stored as a dynamic property so it survives world reloads.

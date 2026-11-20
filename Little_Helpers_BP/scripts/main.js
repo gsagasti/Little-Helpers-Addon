@@ -10,58 +10,11 @@ var Config = {
   SNEAK_SAMPLE_TICKS: 5,
   SNEAK_HOLD_TICKS: 30,
   REMOUNT_DISTANCE: 2.5,
-  RELEASE_DISTANCE: 6,
-  FOXY_LOOT_CHANCE: 0.35
+  RELEASE_DISTANCE: 6
 };
 
 // src/helpers.ts
-var HelperType = class {
-  constructor(entityId, effects) {
-    this.entityId = entityId;
-    this.effects = effects;
-  }
-  // Each extra helper of the same type on the shoulders raises the effect level by one
-  applyBuffs(player, durationTicks, stacks) {
-    for (const fx of this.effects) {
-      player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier + stacks - 1, showParticles: false });
-    }
-  }
-  onOwnerKill(_owner, _victim) {
-  }
-};
-var Froggy = class _Froggy extends HelperType {
-  static ENTITY_ID = "sag:froggy";
-  constructor() {
-    super(_Froggy.ENTITY_ID, [
-      { id: "jump_boost", amplifier: 0 },
-      { id: "slow_falling", amplifier: 0 }
-    ]);
-  }
-};
-var Foxy = class _Foxy extends HelperType {
-  static ENTITY_ID = "sag:foxy";
-  constructor() {
-    super(_Foxy.ENTITY_ID, []);
-  }
-  onOwnerKill(owner, victim) {
-    if (Math.random() >= Config.FOXY_LOOT_CHANCE) return;
-    if (!victim.typeId.startsWith("minecraft:") || victim.typeId === "minecraft:player") return;
-    const { x, y, z } = victim.location;
-    const table = `entities/${victim.typeId.slice("minecraft:".length)}`;
-    try {
-      victim.dimension.runCommand(`loot spawn ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)} loot "${table}"`);
-      owner.onScreenDisplay.setActionBar({ translate: "sag.helpers.foxy_loot" });
-    } catch {
-    }
-  }
-};
-var Batty = class _Batty extends HelperType {
-  static ENTITY_ID = "sag:batty";
-  constructor() {
-    super(_Batty.ENTITY_ID, [{ id: "night_vision", amplifier: 0 }]);
-  }
-};
-var HELPER_TYPES = [new Froggy(), new Foxy(), new Batty()];
+var HELPER_TYPES = [];
 var Helper = class _Helper {
   constructor(entity, type) {
     this.entity = entity;
@@ -103,7 +56,7 @@ var LittleHelpersAddon = class {
   start() {
     world.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
     world.afterEvents.entityLoad.subscribe(({ entity }) => this.onEntityLoad(entity));
-    world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => this.onEntityDie(deadEntity, damageSource.damagingEntity));
+    world.afterEvents.entityDie.subscribe(({ deadEntity }) => this.onEntityDie(deadEntity));
     system.runInterval(() => this.sampleSneak(), Config.SNEAK_SAMPLE_TICKS);
     system.runInterval(() => this.refresh(), Config.REFRESH_INTERVAL_TICKS);
   }
@@ -127,15 +80,10 @@ var LittleHelpersAddon = class {
     const helper = Helper.from(entity);
     if (helper && !helper.isEquipped) helper.unequip();
   }
-  onEntityDie(victim, killer) {
+  // the owner dying drops the helpers for good; they still follow on foot after respawn
+  onEntityDie(victim) {
     const dead = world.getAllPlayers().find((p) => p.id === victim.id);
-    if (dead) {
-      this.dismountAll(dead);
-      return;
-    }
-    const owner = killer && world.getAllPlayers().find((p) => p.id === killer.id);
-    if (!owner || Helper.from(victim)) return;
-    for (const helper of this.ridersOf(owner)) helper.type.onOwnerKill(owner, victim);
+    if (dead) this.dismountAll(dead);
   }
   sampleSneak() {
     for (const player of world.getAllPlayers()) {
