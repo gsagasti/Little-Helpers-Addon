@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:item": {
+    "description": {
+      "identifier": "sag:fire_dragon_egg",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "sag_fire_dragon_egg"
+        }
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

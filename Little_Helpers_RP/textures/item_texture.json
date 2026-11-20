@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "little_helpers",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "sag_fire_dragon_egg": {
+      "textures": "textures/items/fire_dragon_egg"
+    }
+  }
+}
