@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "sag:fire_dragon_egg_entity",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "intact": "textures/entity/fire_dragon_egg",
+        "cracked_light": "textures/entity/fire_dragon_egg_cracked_light",
+        "cracked": "textures/entity/fire_dragon_egg_cracked"
+      },
+      "geometry": {
+        "default": "geometry.sag.dragon_egg"
+      },
+      "scripts": {
+        "animate": [
+          "incubation"
+        ]
+      },
+      "animations": {
+        "wobble": "animation.sag.dragon_egg.wobble",
+        "shake": "animation.sag.dragon_egg.shake",
+        "hatch": "animation.sag.dragon_egg.hatch",
+        "incubation": "controller.animation.sag.dragon_egg.incubation"
+      },
+      "render_controllers": [
+        "controller.render.sag.dragon_egg"
+      ]
+    }
+  }
+}
