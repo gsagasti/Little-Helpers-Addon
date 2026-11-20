@@ -11,7 +11,7 @@
           ]
         },
         "resting": {
-          "animations": ["resting"],
+          "animations": ["resting", "idle"],
           "transitions": [
             { "flying": "!query.is_riding && !variable.sag_sitting" }
           ]

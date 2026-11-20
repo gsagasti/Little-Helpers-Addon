@@ -14,7 +14,7 @@
           ]
         },
         "resting": {
-          "animations": ["look_at_target", "sit"],
+          "animations": ["look_at_target", "sit", "idle"],
           "transitions": [
             { "default": "!query.is_riding && !variable.sag_sitting" }
           ]
