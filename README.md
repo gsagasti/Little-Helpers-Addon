@@ -1,48 +1,64 @@
 # Little Helpers
 
-Addon de Minecraft Bedrock: dragones que nacen de huevos en una incubadora, crecen y se suben a tus hombros (máximo 2) para darte un efecto.
+Addon de Minecraft Bedrock: dragones que nacen de huevos en una incubadora, crecen y se suben a tus hombros para darte un efecto.
 
-## Estado
-En construcción, por etapas:
+## Cómo se juega
 
-1. ~~Sacar los helpers de prueba (Froggy, Foxy, Batty).~~
-2. ~~Ítem huevo e incubadora.~~
-3. ~~Entidad huevo: se incuba con calor, se bambolea, se agrieta y eclosiona.~~
-4. ~~Dragón bebé: se doma con manzana dorada, te sigue y se sienta.~~
-5. Crecimiento a adulto: resistencia al fuego y hombro (se encoge al subir).
-6. Nidos raros en el mundo.
-7. Terminaciones y más elementos.
+1. **Conseguir un huevo**: los nidos de dragón aparecen, raros, en montañas y badlands. Al romper el nido cae el huevo. El nido no se craftea.
+2. **Armar la incubadora** en la mesa de crafteo:
 
-## Qué hay hoy
-- `sag:fire_dragon_egg`: huevo de dragón de fuego (ítem, por ahora solo desde creativo o `/give`). Se usa sobre la incubadora; con una fogata encendida, fuego, lava o magma debajo se incuba y nace el dragón. Pegarle al huevo lo devuelve como ítem.
-- `sag:fire_dragon`: dragón de fuego bebé. Se doma con manzana dorada (1 de cada 3 intentos), te sigue y se sienta con clic.
-- `sag:incubator`: incubadora. Receta en mesa de crafteo:
+   ```text
+   I . I      I = lingote de hierro
+   I H I      H = fardo de heno
+   I C I      C = fogata
+   ```
 
-  ```
-  I . I      I = lingote de hierro
-  I H I      H = fardo de heno
-  I C I      C = fogata
-  ```
+3. **Incubar**: usar el huevo sobre la incubadora y poner calor debajo (fogata encendida, fuego, lava o magma). El huevo se bambolea, se agrieta en tres etapas y eclosiona solo. Sin calor se detiene pero no pierde el progreso. Pegarle al huevo lo devuelve como ítem y reinicia el progreso.
+4. **Domar al bebé**: con manzana dorada, 1 de cada 3 intentos. Sin domar se queda cerca de donde nació. Domado te sigue, y con clic se sienta o se para.
+5. **Esperar a que crezca**: crece solo con el tiempo. Una manzana dorada a un bebé domado y sano adelanta un 10 % de lo que falta; si está herido, lo cura.
+6. **Subirlo al hombro**: agachado + clic sobre un adulto propio. Máximo dos. Mantener agachado 1,5 s los baja a todos.
+
+## Dragones
+
+| Dragón | Efecto en el hombro | Vida (bebé / adulto) |
+|---|---|---|
+| Fuego (`sag:fire_dragon`) | Resistencia al fuego | 10 / 20 |
+
+Es inmune al fuego y a las caídas. Dos del mismo tipo en los hombros suben el efecto un nivel.
+
+## Tiempos
+
+Están en `src/config.ts`, hoy con valores de debug:
+
+| Valor | Debug | Real |
+|---|---|---|
+| `INCUBATION_TICKS` | 600 (30 s) | 6000 (5 min) |
+| `GROW_TICKS` | 1200 (1 min) | 24000 (20 min) |
 
 ## Carpetas
-- `Little_Helpers_BP`: behavior pack (ítems, bloques, recetas y el script compilado `scripts/main.js`, generado, no se edita a mano).
-- `src/`: código fuente en TypeScript. `main.ts` arranca `LittleHelpersAddon` (`addon.ts`), que maneja hombro, buffs y sneak. `helpers.ts` tiene `HelperType` y `Helper`. Los números ajustables están en `config.ts`.
-- `Little_Helpers_RP`: resource pack (modelos, texturas, textos).
+
+- `Little_Helpers_BP`: behavior pack. Ítems, bloques, entidades, recetas, loot, generación de nidos y el script compilado `scripts/main.js` (generado, no se edita a mano).
+- `Little_Helpers_RP`: resource pack. Modelos, texturas, animaciones, sonidos y textos.
+- `src/`: código fuente en TypeScript.
+  - `incubation.ts`: huevo en la incubadora, calor, etapas y eclosión.
+  - `growth.ts`: crecimiento del bebé y manzana dorada.
+  - `addon.ts` y `helpers.ts`: hombro, efectos y bajar con sneak.
+  - `config.ts`: números ajustables.
 
 ## Desarrollo
+
 Requiere Node 22+. Primera vez:
+
 ```powershell
 npm install
 ```
-Compilar (typecheck + bundle con esbuild):
-```powershell
-npm run build
-```
-`npm run dev` deja un watcher: cada vez que guardás en `src/` o en los packs, recompila lo que haga falta y copia los packs a Minecraft. Después, en el juego: `/reload` si tocaste script, salir y entrar al mundo si tocaste JSON o resource pack.
 
-## Probar
-Compila y copia ambos packs a la carpeta de desarrollo de Minecraft:
+Compilar y copiar ambos packs a la carpeta de desarrollo de Minecraft:
+
 ```powershell
 .\deploy.ps1
 ```
-Después en Minecraft: crear o abrir un mundo y activar ambos packs en Behavior Packs / Resource Packs. No hace falta ningún experimento: el script usa la API estable `@minecraft/server` 2.11.0 (Minecraft 1.26.60+).
+
+`npm run dev` deja un watcher que recompila y copia en cada guardado. En el juego: `/reload` si cambió el script; salir y volver a entrar al mundo si cambió JSON o el resource pack.
+
+Para probar: activar ambos packs en el mundo. No hace falta ningún experimento; el script usa la API estable `@minecraft/server` 2.11.0 (Minecraft 1.26.60+).

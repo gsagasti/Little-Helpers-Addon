@@ -17,7 +17,11 @@ export class LittleHelpersAddon {
   private onInteract(event: PlayerInteractWithEntityBeforeEvent): void {
     const { player } = event;
     const helper = Helper.from(event.target);
-    if (!helper || !helper.isOwnedBy(player)) return;
+    // babies cannot ride; only grown helpers get past this point
+    if (!helper || !helper.isOwnedBy(player) || helper.entity.getProperty("sag:adult") !== true) return;
+
+    // with food in hand the click always feeds, so a grown helper can be healed without hopping on
+    if (event.itemStack?.typeId === "minecraft:golden_apple") return;
 
     if (!player.isSneaking) {
       system.run(() => helper.isValid && helper.unequip());

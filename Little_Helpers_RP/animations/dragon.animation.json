@@ -14,10 +14,10 @@
           "scale": 0.5
         },
         "wing_left": {
-          "scale": 0.55
+          "scale": 0.75
         },
         "wing_right": {
-          "scale": 0.55
+          "scale": 0.75
         }
       }
     },
@@ -26,16 +26,32 @@
       "animation_length": 4,
       "bones": {
         "wing_left": {
-          "rotation": [0, 0, "-25 - math.sin(query.anim_time * 90) * 6"]
+          "rotation": [
+            0,
+            0,
+            "-25 - math.sin(query.anim_time * 90) * 6"
+          ]
         },
         "wing_right": {
-          "rotation": [0, 0, "25 + math.sin(query.anim_time * 90) * 6"]
+          "rotation": [
+            0,
+            0,
+            "25 + math.sin(query.anim_time * 90) * 6"
+          ]
         },
         "tail": {
-          "rotation": [0, "math.sin(query.anim_time * 90) * 12", 0]
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 90) * 12",
+            0
+          ]
         },
         "tail_tip": {
-          "rotation": [0, "math.sin(query.anim_time * 90 - 60) * 16", 0]
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 90 - 60) * 16",
+            0
+          ]
         }
       }
     },
@@ -44,16 +60,32 @@
       "anim_time_update": "query.modified_distance_moved",
       "bones": {
         "leg_front_left": {
-          "rotation": ["math.cos(query.anim_time * 14) * 32", 0, 0]
+          "rotation": [
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * 32",
+            0,
+            0
+          ]
         },
         "leg_front_right": {
-          "rotation": ["math.cos(query.anim_time * 14) * -32", 0, 0]
+          "rotation": [
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * -32",
+            0,
+            0
+          ]
         },
         "leg_back_left": {
-          "rotation": ["math.cos(query.anim_time * 14) * -32", 0, 0]
+          "rotation": [
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * -32",
+            0,
+            0
+          ]
         },
         "leg_back_right": {
-          "rotation": ["math.cos(query.anim_time * 14) * 32", 0, 0]
+          "rotation": [
+            "math.cos(query.anim_time * (query.property('sag:adult') ? 52 : 80)) * 32",
+            0,
+            0
+          ]
         }
       }
     },
@@ -61,19 +93,39 @@
       "loop": true,
       "bones": {
         "body": {
-          "position": [0, -3, 0]
-        },
-        "wing_left": {
-          "rotation": [0, 0, -40]
-        },
-        "wing_right": {
-          "rotation": [0, 0, 40]
+          "position": [
+            0,
+            -3,
+            0
+          ]
         },
         "tail": {
-          "rotation": [0, 35, 0]
+          "rotation": [
+            0,
+            35,
+            0
+          ]
         },
         "tail_tip": {
-          "rotation": [0, 40, 0]
+          "rotation": [
+            0,
+            40,
+            0
+          ]
+        },
+        "wing_left": {
+          "rotation": [
+            0,
+            0,
+            "query.property('sag:adult') ? 30 : 0"
+          ]
+        },
+        "wing_right": {
+          "rotation": [
+            0,
+            0,
+            "query.property('sag:adult') ? -30 : 0"
+          ]
         }
       }
     }

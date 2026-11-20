@@ -94,6 +94,21 @@ export class Incubation {
     if (stage < 3 && stage > (egg.getProperty("sag:stage") as number)) egg.dimension.playSound("block.turtle_egg.crack", egg.location);
     egg.setProperty("sag:stage", stage);
     egg.setProperty("sag:heated", heated);
+    if (heated) this.emitHeat(egg, stage);
+  }
+
+  // Flames lick around the egg while it is warm, and it starts to smoke once the shell is deeply cracked
+  private emitHeat(egg: Entity, stage: number): void {
+    const { dimension, location } = egg;
+    for (let i = 0; i < 3; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      dimension.spawnParticle("minecraft:basic_flame_particle", {
+        x: location.x + Math.cos(angle) * 0.32,
+        y: location.y + 0.05,
+        z: location.z + Math.sin(angle) * 0.32,
+      });
+    }
+    if (stage >= 2) dimension.spawnParticle("minecraft:basic_smoke_particle", { x: location.x, y: location.y + 0.6, z: location.z });
   }
 
   private isHeated(incubator: Block): boolean {

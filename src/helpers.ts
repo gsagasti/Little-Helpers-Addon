@@ -19,8 +19,7 @@ export class HelperType {
   }
 }
 
-// Filled in when the first dragon exists
-export const HELPER_TYPES: readonly HelperType[] = [];
+export const HELPER_TYPES: readonly HelperType[] = [new HelperType("sag:fire_dragon", [{ id: "fire_resistance", amplifier: 0 }])];
 
 // A live helper entity. "Equipped" = the owner put it on a shoulder and has not taken it off;
 // it is stored as a dynamic property so it survives world reloads.

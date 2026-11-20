@@ -17,8 +17,9 @@
         "overlay_color": "#eed4a0"
       },
       "scripts": {
+        "scale": "query.is_riding ? 0.45 : 1.0",
         "animate": [
-          "baby",
+          { "baby": "!query.property('sag:adult')" },
           "idle",
           "general"
         ]

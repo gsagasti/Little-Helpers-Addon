@@ -11,6 +11,11 @@ var Config = {
   SNEAK_HOLD_TICKS: 30,
   REMOUNT_DISTANCE: 2.5,
   RELEASE_DISTANCE: 6,
+  GROW_TICKS: 1200,
+  // DEBUG: 1 min. The real value is 24000 (20 min)
+  APPLE_GROWTH_SHARE: 0.1,
+  // a golden apple skips this share of the time still left
+  GROWTH_TICK_INTERVAL: 20,
   INCUBATION_TICKS: 600,
   // DEBUG: 30 s. The real value is 6000 (5 min)
   FIRST_CRACK_AT: 0.4,
@@ -21,7 +26,19 @@ var Config = {
 };
 
 // src/helpers.ts
-var HELPER_TYPES = [];
+var HelperType = class {
+  constructor(entityId, effects) {
+    this.entityId = entityId;
+    this.effects = effects;
+  }
+  // Each extra helper of the same type on the shoulders raises the effect level by one
+  applyBuffs(player, durationTicks, stacks) {
+    for (const fx of this.effects) {
+      player.addEffect(fx.id, durationTicks, { amplifier: fx.amplifier + stacks - 1, showParticles: false });
+    }
+  }
+};
+var HELPER_TYPES = [new HelperType("sag:fire_dragon", [{ id: "fire_resistance", amplifier: 0 }])];
 var Helper = class _Helper {
   constructor(entity, type) {
     this.entity = entity;
@@ -71,7 +88,8 @@ var LittleHelpersAddon = class {
   onInteract(event) {
     const { player } = event;
     const helper = Helper.from(event.target);
-    if (!helper || !helper.isOwnedBy(player)) return;
+    if (!helper || !helper.isOwnedBy(player) || helper.entity.getProperty("sag:adult") !== true) return;
+    if (event.itemStack?.typeId === "minecraft:golden_apple") return;
     if (!player.isSneaking) {
       system.run(() => helper.isValid && helper.unequip());
       return;
@@ -156,13 +174,84 @@ var LittleHelpersAddon = class {
   }
 };
 
-// src/incubation.ts
+// src/growth.ts
 import {
   EquipmentSlot,
   GameMode,
-  ItemStack,
   system as system2,
   world as world2
+} from "@minecraft/server";
+var Growth = class _Growth {
+  static DRAGON = "sag:fire_dragon";
+  static FOOD = "minecraft:golden_apple";
+  static AGE_PROP = "sag:age";
+  start() {
+    world2.beforeEvents.playerInteractWithEntity.subscribe((event) => this.onInteract(event));
+    system2.runInterval(() => this.tick(), Config.GROWTH_TICK_INTERVAL);
+  }
+  tick() {
+    for (const dimensionId of ["overworld", "nether", "the_end"]) {
+      for (const dragon of world2.getDimension(dimensionId).getEntities({ type: _Growth.DRAGON })) {
+        if (dragon.getProperty("sag:adult") === true) continue;
+        this.age(dragon, Config.GROWTH_TICK_INTERVAL);
+      }
+    }
+  }
+  // A hurt baby is left alone so the apple heals it instead (the entity JSON handles that)
+  onInteract(event) {
+    const { player, target } = event;
+    if (target.typeId !== _Growth.DRAGON || event.itemStack?.typeId !== _Growth.FOOD) return;
+    if (target.getProperty("sag:adult") === true) return;
+    const tameable = target.getComponent("minecraft:tameable");
+    if (tameable?.isTamed !== true || tameable.tamedToPlayerId !== player.id) return;
+    const health = target.getComponent("minecraft:health");
+    if (health && health.currentValue < health.effectiveMax) return;
+    event.cancel = true;
+    system2.run(() => {
+      if (!player.isValid || !target.isValid) return;
+      const left = Config.GROW_TICKS - (target.getDynamicProperty(_Growth.AGE_PROP) ?? 0);
+      this.eatOne(player);
+      target.dimension.spawnParticle("minecraft:crop_growth_emitter", target.location);
+      this.age(target, left * Config.APPLE_GROWTH_SHARE);
+    });
+  }
+  age(dragon, ticks) {
+    const age = (dragon.getDynamicProperty(_Growth.AGE_PROP) ?? 0) + ticks;
+    dragon.setDynamicProperty(_Growth.AGE_PROP, age);
+    if (age < Config.GROW_TICKS) return;
+    dragon.triggerEvent("sag:grow_up");
+    const { dimension, location } = dragon;
+    dimension.spawnParticle("minecraft:heart_particle", { x: location.x, y: location.y + 0.8, z: location.z });
+    dimension.spawnParticle("minecraft:crop_growth_emitter", location);
+    for (let i = 0; i < 16; i++) {
+      dimension.spawnParticle("minecraft:totem_particle", {
+        x: location.x + Math.random() - 0.5,
+        y: location.y + Math.random() * 0.8,
+        z: location.z + Math.random() - 0.5
+      });
+    }
+  }
+  eatOne(player) {
+    if (player.getGameMode() === GameMode.Creative) return;
+    const equippable = player.getComponent("minecraft:equippable");
+    const held = equippable?.getEquipment(EquipmentSlot.Mainhand);
+    if (!equippable || !held) return;
+    if (held.amount > 1) {
+      held.amount -= 1;
+      equippable.setEquipment(EquipmentSlot.Mainhand, held);
+    } else {
+      equippable.setEquipment(EquipmentSlot.Mainhand, void 0);
+    }
+  }
+};
+
+// src/incubation.ts
+import {
+  EquipmentSlot as EquipmentSlot2,
+  GameMode as GameMode2,
+  ItemStack,
+  system as system3,
+  world as world3
 } from "@minecraft/server";
 var Incubation = class _Incubation {
   static EGG_ITEM = "sag:fire_dragon_egg";
@@ -180,16 +269,16 @@ var Incubation = class _Incubation {
     "minecraft:magma"
   ];
   start() {
-    world2.beforeEvents.playerInteractWithBlock.subscribe((event) => this.onUseOnBlock(event));
-    world2.afterEvents.entityHitEntity.subscribe((event) => this.onHit(event));
-    system2.runInterval(() => this.tick(), Config.EGG_TICK_INTERVAL);
+    world3.beforeEvents.playerInteractWithBlock.subscribe((event) => this.onUseOnBlock(event));
+    world3.afterEvents.entityHitEntity.subscribe((event) => this.onHit(event));
+    system3.runInterval(() => this.tick(), Config.EGG_TICK_INTERVAL);
   }
   onUseOnBlock(event) {
     const { player, block } = event;
     if (block.typeId !== _Incubation.INCUBATOR || event.itemStack?.typeId !== _Incubation.EGG_ITEM) return;
     event.cancel = true;
     if (!event.isFirstEvent) return;
-    system2.run(() => {
+    system3.run(() => {
       if (!player.isValid || !block.isValid) return;
       const nest = { x: block.x + 0.5, y: block.y + 0.375, z: block.z + 0.5 };
       const occupied = block.dimension.getEntities({ type: _Incubation.EGG_ENTITY, location: nest, maxDistance: 0.6 }).length > 0;
@@ -199,8 +288,8 @@ var Incubation = class _Incubation {
       }
       block.dimension.spawnEntity(_Incubation.EGG_ENTITY, nest);
       block.dimension.playSound("block.turtle_egg.drop", nest);
-      if (player.getGameMode() !== GameMode.Creative) {
-        player.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, void 0);
+      if (player.getGameMode() !== GameMode2.Creative) {
+        player.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot2.Mainhand, void 0);
       }
     });
   }
@@ -212,7 +301,7 @@ var Incubation = class _Incubation {
   }
   tick() {
     for (const dimensionId of ["overworld", "nether", "the_end"]) {
-      for (const egg of world2.getDimension(dimensionId).getEntities({ type: _Incubation.EGG_ENTITY })) {
+      for (const egg of world3.getDimension(dimensionId).getEntities({ type: _Incubation.EGG_ENTITY })) {
         const incubator = egg.dimension.getBlock(egg.location);
         if (!incubator) continue;
         if (incubator.typeId !== _Incubation.INCUBATOR) {
@@ -237,6 +326,20 @@ var Incubation = class _Incubation {
     if (stage < 3 && stage > egg.getProperty("sag:stage")) egg.dimension.playSound("block.turtle_egg.crack", egg.location);
     egg.setProperty("sag:stage", stage);
     egg.setProperty("sag:heated", heated);
+    if (heated) this.emitHeat(egg, stage);
+  }
+  // Flames lick around the egg while it is warm, and it starts to smoke once the shell is deeply cracked
+  emitHeat(egg, stage) {
+    const { dimension, location } = egg;
+    for (let i = 0; i < 3; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      dimension.spawnParticle("minecraft:basic_flame_particle", {
+        x: location.x + Math.cos(angle) * 0.32,
+        y: location.y + 0.05,
+        z: location.z + Math.sin(angle) * 0.32
+      });
+    }
+    if (stage >= 2) dimension.spawnParticle("minecraft:basic_smoke_particle", { x: location.x, y: location.y + 0.6, z: location.z });
   }
   isHeated(incubator) {
     const below = incubator.below();
@@ -260,3 +363,4 @@ var Incubation = class _Incubation {
 // src/main.ts
 new LittleHelpersAddon().start();
 new Incubation().start();
+new Growth().start();

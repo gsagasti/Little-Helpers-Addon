@@ -7,18 +7,18 @@
         "standing": {
           "animations": [
             "look_at_target",
-            { "walk": "query.modified_move_speed" }
+            { "walk": "math.min(1.0, query.modified_move_speed * 10)" }
           ],
           "blend_transition": 0.2,
           "transitions": [
-            { "sitting": "query.property('sag:sitting')" }
+            { "sitting": "query.property('sag:sitting') || query.is_riding" }
           ]
         },
         "sitting": {
           "animations": ["sit", "look_at_target"],
           "blend_transition": 0.2,
           "transitions": [
-            { "standing": "!query.property('sag:sitting')" }
+            { "standing": "!query.property('sag:sitting') && !query.is_riding" }
           ]
         }
       }
