@@ -1,4 +1,4 @@
 # Little Helpers
 
-Addon de Minecraft Bedrock: dragones que nacen de huevos en una incubadora, crecen y se suben a tus hombros para darte un efecto.
-Se consigue el huevo en nidos raros de montañas y badlands, se incuba, se cría y el dragón adulto acompaña al jugador.
+A Minecraft Bedrock add-on: dragons hatch from eggs in an incubator, grow up and ride on your shoulders, giving you an effect.
+Eggs come from rare nests in mountains and badlands; incubate one, raise the dragon and the adult follows you around.
